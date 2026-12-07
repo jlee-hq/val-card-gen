@@ -40,7 +40,7 @@ button,input,select{font:inherit;color:inherit}
 @media(max-width:1060px){.bay{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.stage{grid-column:1/-1;order:-1}}
 @media(max-width:640px){.bay{grid-template-columns:minmax(0,1fr)}}
 .stage{display:grid;justify-items:center;gap:12px}
-#cv{width:min(100%,340px);aspect-ratio:1/2;display:block;filter:drop-shadow(0 22px 30px rgb(0 0 0 / .5))}
+#cv{width:min(100%,286px);aspect-ratio:286/676;display:block;filter:drop-shadow(0 22px 30px rgb(0 0 0 / .5))}
 #cv.radiant{filter:drop-shadow(0 0 24px rgb(255 237 170 / .45)) drop-shadow(0 22px 30px rgb(0 0 0 / .5))}
 .floor{width:80%;height:22px;margin-top:-8px;background:radial-gradient(50% 50% at 50% 50%,rgb(0 0 0 / .55),transparent);border-radius:50%}
 .cap{font:600 15px "Barlow Condensed",sans-serif;color:var(--mute);text-align:center;text-transform:uppercase;letter-spacing:.04em;margin:0}
@@ -61,6 +61,7 @@ button,input,select{font:inherit;color:inherit}
 .in{height:46px;width:100%;background:var(--bg);border:1px solid var(--line);padding:0 12px;font-size:16px}
 .in::placeholder{color:#7F8B97}
 .btn{min-height:44px;padding:0 14px;background:var(--bg);border:1px solid var(--line);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:600 16px "Barlow Condensed",sans-serif;text-transform:uppercase}
+.btn[hidden]{display:none}
 .btn:hover{border-color:var(--mute)}.btn svg{width:18px;height:18px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;max-height:360px;overflow-y:auto;margin-top:12px;padding:2px}
 .card{aspect-ratio:1;padding:0;border:2px solid transparent;background:var(--bg);cursor:pointer;overflow:hidden}
@@ -79,8 +80,8 @@ button,input,select{font:inherit;color:inherit}
 .field{display:grid;gap:6px;margin-bottom:14px}
 .lab,.field label{font:700 15px "Barlow Condensed",sans-serif;text-transform:uppercase;color:#FFFFFF}
 .hint{font-size:13px;color:var(--mute);margin:2px 0 0}
-.tl{display:flex;flex-wrap:wrap;gap:6px;max-height:220px;overflow-y:auto;padding:2px}
-.ti{min-height:40px;padding:0 12px;background:var(--bg);border:1px solid var(--line);cursor:pointer;font-size:15px}
+.tl{display:flex;flex-wrap:wrap;gap:6px;max-height:280px;overflow-y:auto;padding:2px}
+.ti{min-height:40px;padding:4px 8px;background:var(--bg);border:1px solid var(--line);cursor:pointer;font-size:14px;overflow-wrap:anywhere}
 .ti[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 </style>
     <div class="panel">
@@ -110,7 +111,7 @@ button,input,select{font:inherit;color:inherit}
         <div class="field"><label for="nm">Player name</label><input class="in" id="nm" maxlength="16" autocomplete="off"><p class="hint">Up to 16 characters. Leave the #tag off, like the lobby.</p></div>
         <div class="field"><label for="tq">Title</label><input class="in" id="tq" type="search" placeholder="Search titles" autocomplete="off">
           <div class="tl" id="tlist" role="listbox" aria-label="Player titles"></div><p class="hint" id="tmsg" aria-live="polite">Loading titles…</p></div>
-        <div class="field"><label for="lv">Account level</label><input class="in" id="lv" inputmode="numeric" maxlength="4" placeholder="Leave blank to hide" autocomplete="off"></div>
+        <div class="field"><label for="lv">Account level</label><input class="in" id="lv" inputmode="numeric" maxlength="4" placeholder="Leave blank to hide" autocomplete="off" aria-describedby="border-msg"><p class="hint" id="border-msg" role="status">Loading account-level borders…</p></div>
       </div>
     </div>
 
@@ -123,12 +124,6 @@ button,input,select{font:inherit;color:inherit}
 <style>
 .exp{display:grid;gap:18px}
 .exp h2{font-size:28px}
-.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}
-.opt{min-height:58px;background:var(--bg);border:1px solid var(--line);cursor:pointer;text-align:left;padding:8px 10px}
-.opt b{display:block;font:700 17px "Barlow Condensed",sans-serif;text-transform:uppercase}
-.opt small{color:var(--mute);font-size:13px;white-space:nowrap}
-.opt[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .cta{min-height:58px;width:100%;border:0;background:var(--red);color:#FFFFFF;cursor:pointer;font:22px Anton,sans-serif;text-transform:uppercase;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));display:flex;align-items:center;justify-content:center;gap:10px}
 .cta svg{width:22px;height:22px}
 .cta:hover{background:#FF5F6C}.cta:disabled{opacity:.5;cursor:wait}
@@ -139,32 +134,32 @@ footer p{max-width:84ch;margin:0}
 </style>
     <div class="panel exp" aria-labelledby="eh">
       <h2 id="eh">Export</h2>
-      <div><p class="lab" style="margin:0 0 8px">Size</p><div class="opts" id="sizes"></div></div>
-      <div><p class="lab" style="margin:0 0 8px">Background</p><div class="opts two" id="bgs"></div></div>
-      <button class="cta" id="dl" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>Export PNG</button>
-      <button class="btn" id="share" type="button" hidden>Share or save to photos</button>
+      <div><button class="cta" id="dl" type="button">Download card PNG</button><p class="note" id="export-note"></p></div>
+      <div><button class="cta" id="dl-print" type="button">Download print 5 × 12</button><p class="note">1500 × 3600 px · navy-gray background. Print at 5 × 12 inches (300 PPI), without cropping.</p></div>
       <p class="err" id="err" role="alert" hidden></p>
-      <p class="note">PNG keeps the text and linework sharp and the corners transparent. Print is about 20 × 40 cm at 300 dpi.</p>
     </div>
   </div>
 </div></main>
-<footer><div class="wrap"><p>Fan project, not endorsed by Riot Games. Player cards, titles and rank icons load from the community valorant-api.com catalog and belong to Riot Games, Inc. The card frame drawing is original.</p></div></footer>
+<footer><div class="wrap"><p>Fan project, not endorsed by Riot Games. Player cards, titles, rank icons and account-level badges load from the community valorant-api.com catalog and belong to Riot Games, Inc.</p></div></footer>
 
 <script>
 {
 const API='https://valorant-api.com/v1/';
 const FALL=[['IRON','868986'],['BRONZE','a5855d'],['SILVER','bbc2c2'],['GOLD','eccf56'],['PLATINUM','59a9b6'],['DIAMOND','b489c4'],['ASCENDANT','6ae2af'],['IMMORTAL','bb3d65'],['RADIANT','ffffaa']];
-const SIZES=[{id:'s',n:'Social',w:540},{id:'hd',n:'HD',w:1080},{id:'p',n:'Print',w:2400}];
-const BGS=[{id:'none',n:'Transparent',d:'Just the card'},{id:'dark',n:'Lobby dark',d:'Solid navy'}];
+const CARD={w:286,h:676,accent:'#EFCE76'},height=w=>Math.round(w*CARD.h/CARD.w);
+const EXPORT_WIDTH=CARD.w,PRINT={w:1500,h:3600,bg:'#0F1923'};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cap=s=>String(s).toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
 let TIERS=[];FALL.forEach((f,i)=>{const n=i===8?1:3;for(let d=1;d<=n;d++)TIERS.push({tier:3+i*3+d-1,name:n===1?f[0]:f[0]+' '+d,div:f[0],t:'#'+f[1],icon:null})});
 let sv={};try{sv=JSON.parse(localStorage.getItem('lcg')||'{}')}catch(e){}
-const S={tier:sv.tier||22,name:sv.name??'YourName',title:sv.title??'',level:sv.level??'160',cardId:sv.cardId||null,size:sv.size||'hd',bg:sv.bg||'none',cards:[],titles:[],tq:'',q:'',shown:60,art:null,artName:'',own:null};
-const save=()=>{try{localStorage.setItem('lcg',JSON.stringify({tier:S.tier,name:S.name,title:S.title,level:S.level,cardId:S.cardId,size:S.size,bg:S.bg}))}catch(e){}};
+const S={tier:sv.tier||22,name:sv.name??'YourName',title:sv.title??'',level:sv.level??'160',cardId:sv.cardId||null,cards:[],titles:[],borders:[],borderStatus:'loading',tq:'',q:'',shown:60,art:null,artName:'',own:null};
+const save=()=>{try{localStorage.setItem('lcg',JSON.stringify({tier:S.tier,name:S.name,title:S.title,level:S.level,cardId:S.cardId}))}catch(e){}};
 const T=()=>TIERS.find(t=>t.tier===S.tier)||TIERS.find(t=>t.tier===22);
-const lum=h=>{const n=parseInt(h.slice(1),16),c=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};return .2126*c(n>>16)+.7152*c(n>>8&255)+.0722*c(n&255)};
+const levelBorder=level=>S.borders.filter(b=>b.startingLevel<=Number(level)).at(-1);
+function borderMessage(border,loaded){
+ $('#border-msg').textContent=!(Number(S.level)>0)?'Level badge hidden.':S.borderStatus==='loading'?'Loading account-level borders…':border&&loaded?`Level ${border.startingLevel} border · selected automatically from account level.`:'Account-level border unavailable; using a plain level badge.';
+}
 
 // image loading: CORS first so export works; plain load as fallback so preview still works
 const IMG=new Map();
@@ -176,37 +171,42 @@ function load(url){
 }
 
 // draw the card: 1 unit = W/100, card is 100 x 200 units
-function shield(x,d){x.beginPath();x.moveTo(6,d);x.lineTo(94,d);x.lineTo(100-d,6);x.lineTo(100-d,152);x.lineTo(50,200-d*1.4);x.lineTo(d,152);x.lineTo(d,6);x.closePath()}
+function shield(x,d){x.beginPath();x.moveTo(d,d);x.lineTo(100-d,d);x.lineTo(100-d,186);x.lineTo(50,236-d);x.lineTo(d,186);x.closePath()}
 function fit(x,txt,max,weight,size,fam){let s=size;do{x.font=`${weight} ${s}px ${fam}`;s-=.2}while(x.measureText(txt).width>max&&s>2)}
 async function draw(cv,W,opts={}){
- const t=T(),x=cv.getContext('2d'),H=W*2;
- cv.width=W;cv.height=H;x.setTransform(W/100,0,0,W/100,0,0);x.clearRect(0,0,100,200);
- if(opts.bg==='dark'){x.fillStyle='#0F1923';x.fillRect(0,0,100,200)}
- const [art,icon]=await Promise.all([load(S.own||S.art),load(t.icon)]);
+ const t=T(),x=cv.getContext('2d'),H=height(W),h=CARD.h/CARD.w*100;
+ cv.width=W;cv.height=H;x.setTransform(W/100,0,0,H/h,0,0);x.clearRect(0,0,100,h);
+ const level=S.level,border=Number(level)>0?levelBorder(level):null;
+ const [art,icon,badge]=await Promise.all([load(S.own||S.art),load(t.icon),load(border?.levelNumberAppearance)]);
+ if(!opts.exporting&&level===S.level)borderMessage(border,!!badge);
  let safe=true;
  shield(x,0);const g=x.createLinearGradient(0,0,0,140);g.addColorStop(0,'#1B2C3B');g.addColorStop(1,'#0E1822');x.fillStyle=g;x.fill();
  // art, chamfered top corners
- x.save();x.beginPath();x.moveTo(8,4);x.lineTo(92,4);x.lineTo(96,8);x.lineTo(96,120);x.lineTo(4,120);x.lineTo(4,8);x.closePath();x.clip();
- x.fillStyle='#22303C';x.fillRect(4,4,92,116);
- if(art){const i=art.img,r=Math.max(92/i.width,116/i.height),w=i.width*r,h=i.height*r;x.drawImage(i,4+(92-w)/2,4,w,h);safe=safe&&art.safe}
- else{x.fillStyle='#8794A1';x.textAlign='center';x.font='600 6px "Barlow Condensed"';x.fillText('PICK A PLAYER CARD',50,62)}
+ x.save();x.beginPath();x.moveTo(3,4);x.lineTo(97,4);x.lineTo(97,8);x.lineTo(97,185);x.lineTo(50,232);x.lineTo(3,185);x.closePath();x.clip();
+ x.fillStyle='#22303C';x.fillRect(3,4,94,241);
+ if(art){const i=art.img,r=Math.max(94/i.width,195/i.height),w=i.width*r,h=i.height*r;x.drawImage(i,3+(94-w)/2,4,w,h);safe=safe&&art.safe}
+ else{x.fillStyle='#8794A1';x.textAlign='center';x.font='600 6px "Barlow Condensed"';x.fillText('PICK A PLAYER CARD',50,72)}
+ const fade=x.createLinearGradient(0,135,0,210);fade.addColorStop(0,'rgba(15,25,35,0)');fade.addColorStop(1,'rgba(15,25,35,.95)');x.fillStyle=fade;x.fillRect(3,4,94,241);
  x.restore();
  // linework
  const lw=W/100;x.lineJoin='miter';
  shield(x,.3);x.strokeStyle='#7D93A6';x.lineWidth=Math.max(1.2/lw,.6);x.stroke();
- x.beginPath();x.moveTo(3,138);x.lineTo(3,150.5);x.lineTo(50,196);x.lineTo(97,150.5);x.lineTo(97,138);x.strokeStyle='rgba(236,232,225,.22)';x.lineWidth=Math.max(1/lw,.4);x.stroke();
- x.fillStyle=t.t;x.beginPath();x.moveTo(5,154);x.lineTo(22,170.5);x.lineTo(22,176);x.lineTo(5,159.5);x.closePath();x.moveTo(95,154);x.lineTo(78,170.5);x.lineTo(78,176);x.lineTo(95,159.5);x.closePath();x.globalAlpha=.9;x.fill();x.globalAlpha=1;
- x.beginPath();x.moveTo(50,155);x.lineTo(67,172);x.lineTo(50,189);x.lineTo(33,172);x.closePath();x.fillStyle='#0B141C';x.fill();x.strokeStyle=t.t;x.lineWidth=.7;x.stroke();
+ x.beginPath();x.moveTo(3,4);x.lineTo(3,185);x.lineTo(50,232);x.lineTo(97,185);x.lineTo(97,4);x.strokeStyle='rgba(236,232,225,.22)';x.lineWidth=Math.max(1/lw,.4);x.stroke();
+ x.fillStyle=CARD.accent;x.beginPath();x.moveTo(6.5,188);x.lineTo(25.5,207);x.lineTo(25.5,216);x.lineTo(6.5,197);x.closePath();x.moveTo(93.5,188);x.lineTo(74.5,207);x.lineTo(74.5,216);x.lineTo(93.5,197);x.closePath();x.fill();
+ x.beginPath();x.moveTo(50,196);x.lineTo(69,215);x.lineTo(50,234);x.lineTo(31,215);x.closePath();x.fillStyle='#0B141C';x.fill();x.strokeStyle='rgba(185,196,206,.4)';x.lineWidth=.4;x.stroke();
  // name band and title
- x.fillStyle=t.t;x.fillRect(4,120,92,13);
- x.fillStyle=lum(t.t)>.2?'#0F1923':'#FFFFFF';x.textAlign='center';x.textBaseline='middle';
- const nm=(S.name||'').toUpperCase();fit(x,nm,86,700,7.4,'"Barlow Condensed"');x.fillText(nm,50,126.8);
- if(S.title){fit(x,S.title,88,500,4.8,'Barlow');x.fillStyle='#B9C4CE';x.fillText(S.title,50,139)}
+ x.fillStyle=CARD.accent;x.fillRect(0,145,100,14);
+ x.fillStyle='#0F1923';x.textAlign='center';x.textBaseline='middle';
+ const nm=(S.name||'').toUpperCase();fit(x,nm,92,700,7.4,'"Barlow Condensed"');x.fillText(nm,50,152);
+ if(S.title){fit(x,S.title,88,500,4.8,'Barlow');x.fillStyle='#B9C4CE';x.fillText(S.title,50,166)}
  // level badge
- if(S.level){x.beginPath();x.moveTo(40,0);x.lineTo(60,0);x.lineTo(63,3.5);x.lineTo(60,7);x.lineTo(40,7);x.lineTo(37,3.5);x.closePath();x.fillStyle='#0B141C';x.fill();x.strokeStyle='#7D93A6';x.lineWidth=.4;x.stroke();x.fillStyle='#ECE8E1';x.font='700 4.2px "Barlow Condensed"';x.fillText(S.level,50,3.8)}
+ if(Number(level)>0){
+  if(badge){const i=badge.img,w=28,h=w*i.height/i.width;x.drawImage(i,50-w/2,0,w,h);safe=safe&&badge.safe;x.fillStyle='#ECE8E1';fit(x,level,12,700,4.2,'"Barlow Condensed"');x.fillText(level,50,h/2)}
+  else{x.fillStyle='#0B141C';x.fillRect(40,0,20,8);x.fillStyle='#ECE8E1';fit(x,level,18,700,4.2,'"Barlow Condensed"');x.fillText(level,50,4)}
+ }
  // rank icon
- if(icon){const i=icon.img,r=Math.min(22/i.width,22/i.height);x.drawImage(i,50-i.width*r/2,172-i.height*r/2,i.width*r,i.height*r);safe=safe&&icon.safe}
- else{x.fillStyle=t.t;x.font='700 3.6px "Barlow Condensed"';x.fillText(t.div,50,172.4)}
+ if(icon){const i=icon.img,r=Math.min(22/i.width,22/i.height);x.drawImage(i,50-i.width*r/2,215-i.height*r/2,i.width*r,i.height*r);safe=safe&&icon.safe}
+ else{x.fillStyle=t.t;x.font='700 3.6px "Barlow Condensed"';x.fillText(t.div,50,215.4)}
  return safe;
 }
 let drawing=0;
@@ -226,10 +226,7 @@ function renderRank(){
  const ds=TIERS.filter(x=>x.div===t.div);
  $('#divs').innerHTML=ds.length>1?ds.map((x,i)=>`<button class="div" type="button" data-tier="${x.tier}" aria-pressed="${x.tier===S.tier}" aria-label="${cap(x.name)}">${i+1}</button>`).join(''):'';
 }
-function renderExport(){
- $('#sizes').innerHTML=SIZES.map(s=>`<button class="opt" type="button" data-size="${s.id}" aria-pressed="${s.id===S.size}"><b>${s.n}</b><small>${s.w} × ${s.w*2}</small></button>`).join('');
- $('#bgs').innerHTML=BGS.map(b=>`<button class="opt" type="button" data-bg="${b.id}" aria-pressed="${b.id===S.bg}"><b>${b.n}</b><small>${b.d}</small></button>`).join('');
-}
+$('#export-note').textContent=`Transparent background · ${EXPORT_WIDTH} × ${height(EXPORT_WIDTH)} px`;
 const filtered=()=>{const q=S.q.trim().toLowerCase();return q?S.cards.filter(c=>c.displayName.toLowerCase().includes(q)):S.cards};
 function renderGrid(){
  const l=filtered();
@@ -238,37 +235,34 @@ function renderGrid(){
  if(S.cards.length)$('#msg').textContent=l.length?`${l.length.toLocaleString()} cards${S.q?` matching "${S.q}"`:''}`:`No cards match "${S.q}".`;
 }
 function renderTitles(){
- const q=S.tq.trim().toLowerCase(),all=S.titles,l=q?all.filter(t=>t.toLowerCase().includes(q)):all,show=l.slice(0,80);
+ const q=S.tq.trim().toLowerCase(),all=S.titles,l=q?all.filter(t=>t.toLowerCase().includes(q)):all;
  const none=`<button class="ti" type="button" role="option" data-title="" aria-selected="${!S.title}">No title</button>`;
- $('#tlist').innerHTML=none+show.map(t=>`<button class="ti" type="button" role="option" data-title="${esc(t)}" aria-selected="${t===S.title}">${esc(t)}</button>`).join('');
- if(all.length)$('#tmsg').textContent=l.length?`${l.length.toLocaleString()} titles${q?` matching "${S.tq}"`:''}${l.length>80?' · showing 80, search to narrow':''}`:`No titles match "${S.tq}".`;
+ $('#tlist').innerHTML=none+l.map(t=>`<button class="ti" type="button" role="option" data-title="${esc(t)}" aria-selected="${t===S.title}">${esc(t)}</button>`).join('');
+ $('#tmsg').textContent=l.length?`${l.length.toLocaleString()} titles${q?` matching "${S.tq}"`:''} · Premier and VCT titles excluded · scroll to browse`:q?`No titles match "${S.tq}".`:'No titles available after excluding Premier and VCT.';
 }
 function pick(id){const c=S.cards.find(x=>x.uuid===id);if(!c)return;S.cardId=c.uuid;S.art=c.largeArt||c.smallArt;S.artName=c.displayName;if(S.own){URL.revokeObjectURL(S.own);S.own=null}save();renderGrid();preview()}
 
-async function makeBlob(){
- const w=SIZES.find(s=>s.id===S.size).w,cv=document.createElement('canvas');
- await document.fonts.ready;const safe=await draw(cv,w,{bg:S.bg});
+async function makeBlob(print=false){
+ let cv=document.createElement('canvas');
+ await Promise.all([document.fonts.ready,borderReady]);const safe=await draw(cv,print?PRINT.w:EXPORT_WIDTH,{exporting:true});
  if(!safe)throw new Error('cors');
+ if(print){const page=document.createElement('canvas');page.width=PRINT.w;page.height=PRINT.h;const x=page.getContext('2d');x.fillStyle=PRINT.bg;x.fillRect(0,0,page.width,page.height);x.drawImage(cv,(page.width-cv.width)/2,(page.height-cv.height)/2);cv=page}
  return new Promise((res,rej)=>{try{cv.toBlob(b=>b?res(b):rej(new Error('blob')),'image/png')}catch(e){rej(e)}});
 }
 const fname=()=>`${(S.name||'card').replace(/[^\w-]+/g,'_')}_${T().name.replace(/\s+/g,'_').toLowerCase()}.png`;
-function showErr(e){const m=$('#err');m.hidden=false;m.textContent=e&&e.message==='cors'?"The card art host didn't allow export from this site. Use Own art, or host the page where the images are allowed.":"Export failed. Try a smaller size."}
-$('#dl').onclick=async()=>{
- const b=$('#dl');b.disabled=true;$('#err').hidden=true;
- try{const blob=await makeBlob(),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fname();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
- catch(e){showErr(e)}finally{b.disabled=false}
-};
-if(navigator.canShare&&navigator.canShare({files:[new File([''],'t.png',{type:'image/png'})]})){
- $('#share').hidden=false;
- $('#share').onclick=async()=>{$('#err').hidden=true;try{const blob=await makeBlob();await navigator.share({files:[new File([blob],fname(),{type:'image/png'})]})}catch(e){if(e.name!=='AbortError')showErr(e)}};
+function showErr(e){const m=$('#err');m.hidden=false;m.textContent=e&&e.message==='cors'?"The card art host didn't allow export from this site. Use Own art, or host the page where the images are allowed.":"Download failed. Please try again."}
+async function download(print=false){
+ const buttons=[$('#dl'),$('#dl-print')];buttons.forEach(b=>b.disabled=true);$('#err').hidden=true;
+ try{const blob=await makeBlob(print),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=print?fname().replace(/\.png$/,'_5x12_print.png'):fname();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+ catch(e){showErr(e)}finally{buttons.forEach(b=>b.disabled=false)}
 }
+$('#dl').onclick=()=>download();
+$('#dl-print').onclick=()=>download(true);
 
 document.addEventListener('click',e=>{
  const tab=e.target.closest('.tab');if(tab){document.querySelectorAll('.tab').forEach(b=>{const on=b===tab;b.setAttribute('aria-selected',on);$('#'+b.getAttribute('aria-controls')).hidden=!on});return}
  const g=e.target.closest('[data-g]');if(g){const ds=TIERS.filter(x=>x.div===g.dataset.g),last=T().name.slice(-1),keep=ds.find(x=>x.name.endsWith(last));S.tier=(keep||ds[0]).tier;save();renderRank();preview();return}
  const dv=e.target.closest('[data-tier]');if(dv){S.tier=+dv.dataset.tier;save();renderRank();preview();return}
- const sz=e.target.closest('[data-size]');if(sz){S.size=sz.dataset.size;save();renderExport();return}
- const bg=e.target.closest('[data-bg]');if(bg){S.bg=bg.dataset.bg;save();renderExport();return}
  const ti=e.target.closest('[data-title]');if(ti){S.title=ti.dataset.title;save();renderTitles();preview();return}
  const cd=e.target.closest('.card[data-id]');if(cd){pick(cd.dataset.id);if(matchMedia('(max-width:1060px)').matches)$('#cv').scrollIntoView({behavior:'smooth',block:'center'})}
 });
@@ -277,22 +271,30 @@ $('#rand').onclick=()=>{const l=filtered();if(l.length)pick(l[Math.floor(Math.ra
 let qh;$('#q').oninput=e=>{clearTimeout(qh);qh=setTimeout(()=>{S.q=e.target.value;S.shown=60;renderGrid()},120)};
 $('#nm').value=S.name;$('#lv').value=S.level;
 $('#nm').oninput=e=>{S.name=e.target.value;save();preview()};
-let th;$('#tq').oninput=e=>{clearTimeout(th);th=setTimeout(()=>{S.tq=e.target.value;renderTitles()},120)};
+let th;$('#tq').oninput=e=>{clearTimeout(th);th=setTimeout(()=>{S.tq=e.target.value;$('#tlist').scrollTop=0;renderTitles()},120)};
 $('#lv').oninput=e=>{S.level=e.target.value.replace(/\D/g,'');e.target.value=S.level;save();preview()};
 $('#up').onchange=e=>{const f=e.target.files[0];if(!f)return;if(S.own)URL.revokeObjectURL(S.own);S.own=URL.createObjectURL(f);S.artName='Your art · '+f.name;renderGrid();preview()};
 let rz;const ro=new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(preview,100)});ro.observe($('#cv'));
 
-renderRank();renderExport();renderGrid();renderTitles();
+renderRank();renderGrid();renderTitles();
 document.fonts.ready.then(preview);
 Promise.all(['700 20px "Barlow Condensed"','500 20px Barlow'].map(f=>document.fonts.load(f))).then(preview).catch(()=>{});
 
+const borderReady=fetch(API+'levelborders').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{
+ S.borders=(j.data||[]).filter(b=>Number.isFinite(b.startingLevel)&&b.startingLevel>0&&b.levelNumberAppearance).sort((a,b)=>a.startingLevel-b.startingLevel);
+ if(!S.borders.length)throw 0;
+ S.borderStatus='ready';preview();
+}).catch(()=>{S.borderStatus='error';preview()});
 fetch(API+'competitivetiers').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{
  const set=(j.data||[]).at(-1);if(!set)return;
  (set.tiers||[]).forEach(x=>{const t=TIERS.find(y=>y.tier===x.tier);if(!t)return;t.icon=x.largeIcon||x.smallIcon||null;if(/^[0-9a-f]{6}/i.test(x.color||''))t.t='#'+x.color.slice(0,6)});
  renderRank();preview();
 }).catch(()=>{});
 fetch(API+'playertitles').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{
- S.titles=[...new Set((j.data||[]).map(t=>t&&t.titleText).filter(s=>typeof s==='string'&&s.trim()).map(s=>s.trim()))].sort((a,b)=>a.localeCompare(b));
+ const excludedTitle=t=>[t?.titleText,t?.displayName,t?.assetPath].some(v=>typeof v==='string'&&/premier|vct|champions|champs\d|masters/i.test(v));
+ const excluded=(j.data||[]).filter(excludedTitle).map(t=>t.titleText);
+ S.titles=[...new Set((j.data||[]).filter(t=>!excludedTitle(t)).map(t=>t&&t.titleText).filter(s=>typeof s==='string'&&s.trim()).map(s=>s.trim()))].sort((a,b)=>a.localeCompare(b));
+ if(excluded.includes(S.title)){S.title='';save();preview()}
  renderTitles();
 }).catch(()=>{$('#tmsg').textContent="Couldn't load the title list right now."});
 fetch(API+'playercards').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{
