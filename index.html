@@ -183,16 +183,16 @@ async function draw(cv,W,opts={}){
  let safe=true;
  shield(x,0);const g=x.createLinearGradient(0,0,0,140);g.addColorStop(0,'#1B2C3B');g.addColorStop(1,'#0E1822');x.fillStyle=g;x.fill();
  // art, chamfered top corners
- x.save();x.beginPath();x.moveTo(3,4);x.lineTo(97,4);x.lineTo(97,8);x.lineTo(97,185);x.lineTo(50,232);x.lineTo(3,185);x.closePath();x.clip();
- x.fillStyle='#22303C';x.fillRect(3,4,94,241);
- if(art){const i=art.img,r=Math.max(94/i.width,195/i.height),w=i.width*r,h=i.height*r;x.drawImage(i,3+(94-w)/2,4,w,h);safe=safe&&art.safe}
+ x.save();shield(x,0);x.clip();
+ x.fillStyle='#22303C';x.fillRect(0,0,100,h);
+ if(art){const i=art.img,r=Math.max(100/i.width,195/i.height),w=i.width*r,h=i.height*r;x.drawImage(i,(100-w)/2,0,w,h);safe=safe&&art.safe}
  else{x.fillStyle='#8794A1';x.textAlign='center';x.font='600 6px "Barlow Condensed"';x.fillText('PICK A PLAYER CARD',50,72)}
- const fade=x.createLinearGradient(0,135,0,210);fade.addColorStop(0,'rgba(15,25,35,0)');fade.addColorStop(1,'rgba(15,25,35,.95)');x.fillStyle=fade;x.fillRect(3,4,94,241);
+ const fade=x.createLinearGradient(0,135,0,210);fade.addColorStop(0,'rgba(15,25,35,0)');fade.addColorStop(1,'rgba(15,25,35,.95)');x.fillStyle=fade;x.fillRect(0,0,100,h);
  x.restore();
  // linework
  const lw=W/100;x.lineJoin='miter';
  shield(x,.3);x.strokeStyle='#7D93A6';x.lineWidth=Math.max(1.2/lw,.6);x.stroke();
- x.beginPath();x.moveTo(3,4);x.lineTo(3,185);x.lineTo(50,232);x.lineTo(97,185);x.lineTo(97,4);x.strokeStyle='rgba(236,232,225,.22)';x.lineWidth=Math.max(1/lw,.4);x.stroke();
+ x.beginPath();x.moveTo(3,185);x.lineTo(50,232);x.lineTo(97,185);x.strokeStyle='rgba(236,232,225,.22)';x.lineWidth=Math.max(1/lw,.4);x.stroke();
  x.fillStyle=CARD.accent;x.beginPath();x.moveTo(6.5,188);x.lineTo(25.5,207);x.lineTo(25.5,216);x.lineTo(6.5,197);x.closePath();x.moveTo(93.5,188);x.lineTo(74.5,207);x.lineTo(74.5,216);x.lineTo(93.5,197);x.closePath();x.fill();
  x.beginPath();x.moveTo(50,196);x.lineTo(69,215);x.lineTo(50,234);x.lineTo(31,215);x.closePath();x.fillStyle='#0B141C';x.fill();x.strokeStyle='rgba(185,196,206,.4)';x.lineWidth=.4;x.stroke();
  // name band and title
