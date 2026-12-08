@@ -111,6 +111,7 @@ button,input,select{font:inherit;color:inherit}
         <div class="field"><label for="nm">Player name</label><input class="in" id="nm" maxlength="16" autocomplete="off"><p class="hint">Up to 16 characters. Leave the #tag off, like the lobby.</p></div>
         <div class="field"><label for="tq">Title</label><input class="in" id="tq" type="search" placeholder="Search titles" autocomplete="off">
           <div class="tl" id="tlist" role="listbox" aria-label="Player titles"></div><p class="hint" id="tmsg" aria-live="polite">Loading titles…</p></div>
+        <div class="field"><label for="custom-title">Custom title</label><input class="in" id="custom-title" maxlength="24" placeholder="Type your own title" autocomplete="off" aria-describedby="custom-title-count"><p class="hint" id="custom-title-count">0 / 24 characters · replaces the selected title.</p></div>
         <div class="field"><label for="lv">Account level</label><input class="in" id="lv" inputmode="numeric" maxlength="4" placeholder="Leave blank to hide" autocomplete="off" aria-describedby="border-msg"><p class="hint" id="border-msg" role="status">Loading account-level borders…</p></div>
       </div>
     </div>
@@ -153,8 +154,8 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const cap=s=>String(s).toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
 let TIERS=[];FALL.forEach((f,i)=>{const n=i===8?1:3;for(let d=1;d<=n;d++)TIERS.push({tier:3+i*3+d-1,name:n===1?f[0]:f[0]+' '+d,div:f[0],t:'#'+f[1],icon:null})});
 let sv={};try{sv=JSON.parse(localStorage.getItem('lcg')||'{}')}catch(e){}
-const S={tier:sv.tier||22,name:sv.name??'YourName',title:sv.title??'',level:sv.level??'160',cardId:sv.cardId||null,cards:[],titles:[],borders:[],borderStatus:'loading',tq:'',q:'',shown:60,art:null,artName:'',own:null};
-const save=()=>{try{localStorage.setItem('lcg',JSON.stringify({tier:S.tier,name:S.name,title:S.title,level:S.level,cardId:S.cardId}))}catch(e){}};
+const S={tier:sv.tier||22,name:sv.name??'YourName',title:sv.titleSource==='custom'?String(sv.title??'').slice(0,24):sv.title??'',titleSource:sv.titleSource==='custom'?'custom':'catalog',level:sv.level??'160',cardId:sv.cardId||null,cards:[],titles:[],borders:[],borderStatus:'loading',tq:'',q:'',shown:60,art:null,artName:'',own:null};
+const save=()=>{try{localStorage.setItem('lcg',JSON.stringify({tier:S.tier,name:S.name,title:S.title,titleSource:S.titleSource,level:S.level,cardId:S.cardId}))}catch(e){}};
 const T=()=>TIERS.find(t=>t.tier===S.tier)||TIERS.find(t=>t.tier===22);
 const levelBorder=level=>S.borders.filter(b=>b.startingLevel<=Number(level)).at(-1);
 function borderMessage(border,loaded){
@@ -234,11 +235,15 @@ function renderGrid(){
  $('#more').hidden=l.length<=S.shown;
  if(S.cards.length)$('#msg').textContent=l.length?`${l.length.toLocaleString()} cards${S.q?` matching "${S.q}"`:''}`:`No cards match "${S.q}".`;
 }
+function syncCustomTitle(){
+ const input=$('#custom-title');input.value=S.titleSource==='custom'?S.title:'';
+ $('#custom-title-count').textContent=`${input.value.length} / 24 characters · replaces the selected title.`;
+}
 function renderTitles(){
  const q=S.tq.trim().toLowerCase(),all=S.titles,l=q?all.filter(t=>t.toLowerCase().includes(q)):all;
  const none=`<button class="ti" type="button" role="option" data-title="" aria-selected="${!S.title}">No title</button>`;
- $('#tlist').innerHTML=none+l.map(t=>`<button class="ti" type="button" role="option" data-title="${esc(t)}" aria-selected="${t===S.title}">${esc(t)}</button>`).join('');
- $('#tmsg').textContent=l.length?`${l.length.toLocaleString()} titles${q?` matching "${S.tq}"`:''} · Premier and VCT titles excluded · scroll to browse`:q?`No titles match "${S.tq}".`:'No titles available after excluding Premier and VCT.';
+ $('#tlist').innerHTML=none+l.map(t=>`<button class="ti" type="button" role="option" data-title="${esc(t)}" aria-selected="${S.titleSource!=='custom'&&t===S.title}">${esc(t)}</button>`).join('');
+ $('#tmsg').textContent=l.length?`${l.length.toLocaleString()} titles${q?` matching "${S.tq}"`:''} · Premier, VCT and Game Changers winner titles excluded · scroll to browse`:q?`No titles match "${S.tq}".`:'No titles available after exclusions.';
 }
 function pick(id){const c=S.cards.find(x=>x.uuid===id);if(!c)return;S.cardId=c.uuid;S.art=c.largeArt||c.smallArt;S.artName=c.displayName;if(S.own){URL.revokeObjectURL(S.own);S.own=null}save();renderGrid();preview()}
 
@@ -263,13 +268,14 @@ document.addEventListener('click',e=>{
  const tab=e.target.closest('.tab');if(tab){document.querySelectorAll('.tab').forEach(b=>{const on=b===tab;b.setAttribute('aria-selected',on);$('#'+b.getAttribute('aria-controls')).hidden=!on});return}
  const g=e.target.closest('[data-g]');if(g){const ds=TIERS.filter(x=>x.div===g.dataset.g),last=T().name.slice(-1),keep=ds.find(x=>x.name.endsWith(last));S.tier=(keep||ds[0]).tier;save();renderRank();preview();return}
  const dv=e.target.closest('[data-tier]');if(dv){S.tier=+dv.dataset.tier;save();renderRank();preview();return}
- const ti=e.target.closest('[data-title]');if(ti){S.title=ti.dataset.title;save();renderTitles();preview();return}
+ const ti=e.target.closest('[data-title]');if(ti){S.title=ti.dataset.title;S.titleSource='catalog';syncCustomTitle();save();renderTitles();preview();return}
  const cd=e.target.closest('.card[data-id]');if(cd){pick(cd.dataset.id);if(matchMedia('(max-width:1060px)').matches)$('#cv').scrollIntoView({behavior:'smooth',block:'center'})}
 });
 $('#more').onclick=()=>{S.shown+=60;renderGrid()};
 $('#rand').onclick=()=>{const l=filtered();if(l.length)pick(l[Math.floor(Math.random()*l.length)].uuid)};
 let qh;$('#q').oninput=e=>{clearTimeout(qh);qh=setTimeout(()=>{S.q=e.target.value;S.shown=60;renderGrid()},120)};
-$('#nm').value=S.name;$('#lv').value=S.level;
+$('#nm').value=S.name;$('#lv').value=S.level;syncCustomTitle();
+$('#custom-title').oninput=e=>{const value=e.target.value.slice(0,24);if(e.target.value!==value)e.target.value=value;S.title=value;S.titleSource='custom';$('#custom-title-count').textContent=`${value.length} / 24 characters · replaces the selected title.`;save();renderTitles();preview()};
 $('#nm').oninput=e=>{S.name=e.target.value;save();preview()};
 let th;$('#tq').oninput=e=>{clearTimeout(th);th=setTimeout(()=>{S.tq=e.target.value;$('#tlist').scrollTop=0;renderTitles()},120)};
 $('#lv').oninput=e=>{S.level=e.target.value.replace(/\D/g,'');e.target.value=S.level;save();preview()};
@@ -291,10 +297,10 @@ fetch(API+'competitivetiers').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j
  renderRank();preview();
 }).catch(()=>{});
 fetch(API+'playertitles').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{
- const excludedTitle=t=>[t?.titleText,t?.displayName,t?.assetPath].some(v=>typeof v==='string'&&/premier|vct|champions|champs\d|masters/i.test(v));
- const excluded=(j.data||[]).filter(excludedTitle).map(t=>t.titleText);
+ const excludedTitle=t=>[t?.titleText,t?.displayName,t?.assetPath].some(v=>typeof v==='string'&&/premier|vct|champions|champs\d|masters/i.test(v))||[t?.titleText,t?.displayName].some(v=>typeof v==='string'&&/game\s*changers?.*winner/i.test(v));
+ const excluded=(j.data||[]).filter(excludedTitle).map(t=>t.titleText?.trim());
  S.titles=[...new Set((j.data||[]).filter(t=>!excludedTitle(t)).map(t=>t&&t.titleText).filter(s=>typeof s==='string'&&s.trim()).map(s=>s.trim()))].sort((a,b)=>a.localeCompare(b));
- if(excluded.includes(S.title)){S.title='';save();preview()}
+ if(S.titleSource!=='custom'&&excluded.includes(S.title.trim())){S.title='';save();preview()}
  renderTitles();
 }).catch(()=>{$('#tmsg').textContent="Couldn't load the title list right now."});
 fetch(API+'playercards').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{
